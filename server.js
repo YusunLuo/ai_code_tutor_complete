@@ -29,7 +29,7 @@ app.post('/api/analyze', async (req, res) => {
         'Authorization': `Bearer ${process.env.DEEPSEEK_API_KEY}`
       },
       body: JSON.stringify({
-        model: 'deepseek-flash',
+        model: 'deepseek-chat',
         stream: false,
         messages: [
           {
