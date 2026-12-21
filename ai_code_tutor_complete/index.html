@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI Code Tutor helps beginner Python students understand and debug their code through guided feedback.">
+  <title>AI Code Tutor | Learn to Debug</title>
+  <style>
+    :root {
+      --ink:#18243a; --muted:#66748b; --blue:#3867e8; --blue-dark:#254fc6;
+      --pale:#eef3ff; --line:#e4eaf3; --bg:#f7f9fc; --white:#fff;
+      --green:#16845b; --shadow:0 14px 38px rgba(31,55,95,.08);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+    a{color:inherit;text-decoration:none}
+    .topbar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .nav{max-width:1120px;margin:auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+    .brand-mark{width:34px;height:34px;border-radius:11px;background:var(--blue);color:white;display:grid;place-items:center}
+    .navlinks{display:flex;gap:22px;color:var(--muted);font-size:14px;font-weight:600}
+    .navlinks a:hover{color:var(--blue)}
+    .container{max-width:1120px;margin:auto;padding:0 24px}
+    .hero{padding:68px 0 44px;display:grid;grid-template-columns:1.15fr .85fr;gap:38px;align-items:center}
+    .eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+    h1{font-size:clamp(38px,5vw,58px);line-height:1.08;letter-spacing:-2px;margin:14px 0 18px}
+    h2{font-size:30px;letter-spacing:-.8px;line-height:1.2;margin:0 0 12px}
+    h3{font-size:17px;margin:0 0 8px}
+    p{margin:0 0 14px;color:var(--muted)}
+    .hero p{font-size:17px;max-width:620px}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+    .btn{border:0;border-radius:11px;padding:12px 18px;font-weight:750;font-size:14px;cursor:pointer;transition:.18s}
+    .btn-primary{background:var(--blue);color:white;box-shadow:0 8px 18px rgba(56,103,232,.2)}
+    .btn-primary:hover{background:var(--blue-dark);transform:translateY(-1px)}
+    .btn-secondary{background:white;color:var(--ink);border:1px solid var(--line)}
+    .hero-card{background:linear-gradient(145deg,#edf2ff,#fff);border:1px solid #dfe7ff;border-radius:24px;padding:25px;box-shadow:var(--shadow)}
+    .code-window{background:#172238;color:#dce6fa;border-radius:15px;padding:18px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px;overflow:hidden}
+    .code-window .comment{color:#8da2c7}.code-window .keyword{color:#a9b9ff}.code-window .string{color:#a4e3c3}
+    .mini-result{background:white;border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:13px;font-size:13px}
+    .mini-result strong{color:var(--green)}
+    .section{padding:48px 0}
+    .section-head{max-width:680px;margin-bottom:24px}
+    .section-head p{margin-top:8px}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{background:white;border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:0 5px 18px rgba(31,55,95,.035)}
+    .icon{width:38px;height:38px;border-radius:12px;background:var(--pale);display:grid;place-items:center;font-size:19px;margin-bottom:14px}
+    .card p{font-size:14px;margin:0}
+    .tool-panel{background:white;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+    .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    label{font-size:13px;font-weight:750;display:block;margin-bottom:9px}
+    textarea{width:100%;min-height:290px;resize:vertical;border:1px solid #d8e0ec;border-radius:12px;padding:15px;font:13px/1.65 ui-monospace,SFMono-Regular,monospace;color:#1c2940;background:#fbfcff;outline:none}
+    textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(56,103,232,.1)}
+    .hint{font-size:12px;color:var(--muted);margin-top:8px}
+    .tool-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}
+    .result{min-height:290px;border:1px solid var(--line);border-radius:12px;background:#fbfcff;padding:17px;white-space:pre-wrap;overflow:auto;font-size:14px;color:#42516a}
+    .result h4{color:var(--ink);margin:0 0 8px}
+    .status{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:step}
+    .step{background:white;border:1px solid var(--line);border-radius:16px;padding:20px}
+    .step:before{counter-increment:step;content:counter(step);display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--blue);color:white;font-weight:800;margin-bottom:13px}
+    .guide-list{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .guide-list ul{padding-left:18px;margin:8px 0 0;color:var(--muted);font-size:14px}
+    .notice{background:#fff9e9;border:1px solid #f3e2b5;border-radius:15px;padding:18px;color:#6c5522}
+    .notice p{color:#6c5522;margin:5px 0 0;font-size:14px}
+    .footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:13px;margin-top:30px}
+    .loading{opacity:.65;pointer-events:none}
+    @media(max-width:780px){.hero{grid-template-columns:1fr;padding-top:45px}.cards,.steps,.guide-list{grid-template-columns:1fr}.tool-grid{grid-template-columns:1fr}.navlinks{gap:11px;font-size:12px}.nav{padding:12px 16px}.container{padding:0 16px}}
+    @media(max-width:440px){.navlinks a:nth-child(2),.navlinks a:nth-child(3){display:none}h1{letter-spacing:-1.3px}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <nav class="nav" aria-label="Main navigation">
+    <a class="brand" href="#home"><span class="brand-mark">AI</span> Code Tutor</a>
+    <div class="navlinks">
+      <a href="#checker">Code Checker</a><a href="#how">How to use</a><a href="#guide">Python Guide</a><a href="#responsible">Responsible AI</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="container hero" id="home">
+    <div>
+      <div class="eyebrow">A learning tool for beginner Python students</div>
+      <h1>Finding errors in Python code can be difficult.<br><span style="color:var(--blue)">Get support as you learn.</span></h1>
+      <p>AI Code Tutor is designed for students who are learning Python and may find debugging challenging. It gives feedback on submitted code, explains possible errors and offers hints that students can use when working towards their own solutions.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#checker">Try the code checker →</a>
+        <a class="btn btn-secondary" href="#how">How it works</a>
+      </div>
+    </div>
+    <div class="hero-card" aria-label="Example of code feedback">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px">
+        <strong>Example feedback</strong><span style="font-size:11px;color:var(--muted)">PYTHON BASICS</span>
+      </div>
+      <div class="code-window">
+        <div><span class="comment"># A small example</span></div>
+        <div><span class="keyword">if</span> score &gt; 50</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;print(<span class="string">"Passed!"</span>)</div>
+      </div>
+      <div class="mini-result"><strong>Potential syntax issue · Line 2</strong><br><span style="color:var(--muted)">Python expects punctuation after the condition. Check the syntax used to begin an if-block.</span></div>
+    </div>
+  </section>
+
+  <section class="container section" aria-labelledby="purpose-title">
+    <div class="section-head">
+      <div class="eyebrow">Why Code Tutor?</div>
+      <h2 id="purpose-title">Why this tool was developed</h2>
+      <p>Students who are new to programming may find it difficult to understand why their code does not work. Error messages can identify a problem, but they do not always explain the Python concept behind it. This tool aims to make that process easier to follow.</p>
+    </div>
+    <div class="cards">
+      <article class="card"><div class="icon">🎯</div><h3>Identify errors</h3><p>The tutor can point out possible errors and indicate where they appear in the code.</p></article>
+      <article class="card"><div class="icon">💡</div><h3>Understand why</h3><p>Each issue is explained in straightforward language, with the relevant Python concept identified.</p></article>
+      <article class="card"><div class="icon">🧠</div><h3>Learn independently</h3><p>Hints encourage students to work out a correction themselves rather than simply copy a completed answer.</p></article>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="eyebrow">AI tool contribution</div>
+      <h3 style="margin-top:7px">Powered by DeepSeek AI</h3>
+      <p>The tool uses DeepSeek AI to review code submitted by the student. It is intended to return possible error locations, error categories, explanations of the issues and hints related to the Python concepts involved. The website then displays this feedback for the student to consider. The feedback is AI-generated and should be checked rather than treated as automatically correct.</p>
+    </div>
+  </section>
+
+  <section class="container section" id="checker">
+    <div class="section-head">
+      <div class="eyebrow">Interactive learning tool</div>
+      <h2>Python code checker</h2>
+      <p>Enter a section of Python code to receive feedback. Only include the code needed for the task, and remove any passwords, API keys or personal information.</p>
+    </div>
+    <div class="tool-panel">
+      <div class="tool-grid">
+        <div>
+          <label for="codeInput">Your Python code</label>
+          <textarea id="codeInput" spellcheck="false" placeholder="Paste your Python code here...">score = 45
+if score > 50
+    print("Passed!")
+else:
+    print("Try again")</textarea>
+          <div class="hint">Tip: Include enough of the code for the tutor to understand the issue.</div>
+          <div class="tool-buttons">
+            <button class="btn btn-primary" id="submitBtn" type="button">✦ Analyse my code</button>
+            <button class="btn btn-secondary" id="clearBtn" type="button">Clear code</button>
+          </div>
+          <div class="status" id="status" role="status" aria-live="polite"></div>
+        </div>
+        <div>
+          <label for="resultBox">Tutor feedback</label>
+          <div class="result" id="resultBox" aria-live="polite"><h4>Your feedback will appear here</h4>Submit your code to receive an explanation, relevant knowledge points and hints. The tutor aims to guide you rather than provide a complete solution.</div>
+          <div class="hint">The feedback is intended to include an approximate line number, error type, explanation, related Python concept and a hint. It may not identify every issue, so check the result and test your code.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section" id="how">
+    <div class="section-head"><div class="eyebrow">Quick start</div><h2>How to use AI Code Tutor</h2><p>Use the following steps when checking your code.</p></div>
+    <div class="steps">
+      <article class="step"><h3>Paste your code</h3><p>Paste your code into the input box. Include the lines that are relevant to the problem.</p></article>
+      <article class="step"><h3>Analyse your code</h3><p>Click “Analyse my code” and wait for the feedback. The tool will look for possible issues in the code you submitted.</p></article>
+      <article class="step"><h3>Review and test</h3><p>Read through the explanation and hint. Try making the changes yourself, then run the code to see whether it works.</p></article>
+    </div>
+  </section>
+
+  <section class="container section" id="guide">
+    <div class="section-head"><div class="eyebrow">Learning resources</div><h2>Common Python error types</h2><p>The examples below describe three types of errors that students may come across when learning Python.</p></div>
+    <div class="guide-list">
+      <article class="card"><div class="icon">⌨️</div><h3>Syntax errors</h3><p>Code that does not follow Python's grammar rules.</p><ul><li>Missing colon or bracket</li><li>Incorrect indentation</li><li>Unclosed quotation marks</li></ul></article>
+      <article class="card"><div class="icon">🧩</div><h3>Logic errors</h3><p>The program runs, but the result is not what the programmer intended.</p><ul><li>Incorrect condition</li><li>Wrong calculation</li><li>Unexpected variable value</li></ul></article>
+      <article class="card"><div class="icon">⚙️</div><h3>Runtime errors</h3><p>An issue that occurs while the program is running.</p><ul><li>Division by zero</li><li>Using an undefined variable</li><li>Incompatible data types</li></ul></article>
+    </div>
+  </section>
+
+  <section class="container section" id="responsible">
+    <div class="section-head"><div class="eyebrow">Use AI thoughtfully</div><h2>Limitations & responsible use</h2><p>AI Code Tutor is intended to support students while they learn Python. It should not replace practice, independent problem-solving or checking code carefully.</p></div>
+    <div class="cards" style="margin-bottom:16px">
+      <article class="card"><h3>Check before trusting</h3><p>The feedback may not always be correct. Check it against the error messages from Python and test any changes before deciding that the problem has been fixed.</p></article>
+      <article class="card"><h3>Protect your information</h3><p>Submit only the code needed for debugging. Remove personal details, passwords, API keys and any confidential information before using the tool.</p></article>
+      <article class="card"><h3>Keep learning honestly</h3><p>Use the hints to understand the problem and make your own corrections. Make sure your use of AI follows your course or lecturer's guidance.</p></article>
+    </div>
+    <div class="notice">
+      <strong>Important limitation</strong>
+      <p>This prototype provides suggestions rather than guaranteed solutions. It may miss errors or give explanations that are not fully accurate. The tool does not run the submitted code to confirm that it works. Students should therefore check the feedback, test their code and make sure they understand any changes they decide to make.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer"><div class="container">AI Code Tutor · A prototype designed to support students who are learning Python. Feedback should be checked and tested.</div></footer>
+
+<script>
+  const codeInput = document.getElementById('codeInput');
+  const resultBox = document.getElementById('resultBox');
+  const submitBtn = document.getElementById('submitBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const status = document.getElementById('status');
+  // Replace this with your deployed backend URL after hosting the server.
+  //const API_BASE_URL = 'https://YOUR-BACKEND-URL';
+  const API_BASE_URL = window.location.origin;
+
+  submitBtn.addEventListener('click', async () => {
+    const code = codeInput.value.trim();
+    if (!code) {
+      resultBox.textContent = 'Please paste some Python code first.';
+      status.textContent = 'No code entered.';
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.classList.add('loading');
+    submitBtn.textContent = 'Analysing…';
+    status.textContent = 'The AI tutor is reviewing your code. Please wait.';
+    resultBox.textContent = 'Generating feedback…';
+
+    try {
+      // The API key is stored securely on the server, never in this browser file.
+      const response = await fetch(`${API_BASE_URL}/api/analyze`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({code})
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'The analysis service could not complete your request.');
+      resultBox.textContent = data.feedback || 'No feedback was returned. Please try again.';
+      status.textContent = 'Analysis complete. Review the hints and test your own changes.';
+    } catch (error) {
+      resultBox.textContent = 'The AI service is not connected yet, or the request failed.\n\n' +
+        'If you are viewing this as a local HTML file, follow the setup instructions to run the secure server. ' +
+        'Do not add an API key to this HTML file.\n\nDetails: ' + error.message;
+      status.textContent = 'Could not connect to the AI service.';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('loading');
+      submitBtn.textContent = '✦ Analyse my code';
+    }
+  });
+
+  clearBtn.addEventListener('click', () => {
+    codeInput.value = '';
+    resultBox.textContent = 'Your feedback will appear here. Paste Python code and select “Analyse my code”.';
+    status.textContent = 'Code cleared.';
+    codeInput.focus();
+  });
+</script>
+</body>
+</html>
